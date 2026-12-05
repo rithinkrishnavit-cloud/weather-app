@@ -1,40 +1,187 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
-    <title>Weather App</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Weather</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+            background: #f4f6f8;
+            color: #1f2933;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 48px 16px;
+        }
+
+        .app {
+            width: 100%;
+            max-width: 380px;
+        }
+
+        h1 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        form {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px 14px;
+            border: 1px solid #d5dbe1;
+            border-radius: 10px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #2563eb;
+        }
+
+        button {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 10px;
+            background: #2563eb;
+            color: #fff;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+
+        .city {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .temp {
+            font-size: 56px;
+            font-weight: 300;
+            margin: 4px 0;
+        }
+
+        .desc {
+            color: #6b7785;
+            margin-bottom: 20px;
+        }
+
+        .details {
+            display: flex;
+            justify-content: space-around;
+            border-top: 1px solid #eef1f4;
+            padding-top: 16px;
+        }
+
+        .details span {
+            display: block;
+            font-size: 12px;
+            color: #6b7785;
+        }
+
+        .details strong {
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .error {
+            background: #fdecec;
+            color: #b42318;
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        .recent {
+            margin-top: 24px;
+        }
+
+        .recent h3 {
+            font-size: 13px;
+            color: #6b7785;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .recent a {
+            display: inline-block;
+            padding: 6px 12px;
+            margin: 0 6px 6px 0;
+            background: #fff;
+            border: 1px solid #e3e8ed;
+            border-radius: 20px;
+            font-size: 13px;
+            color: #1f2933;
+            text-decoration: none;
+        }
+
+        .recent a:hover {
+            border-color: #2563eb;
+            color: #2563eb;
+        }
+    </style>
 </head>
 
 <body>
-    <h1>Weather App</h1>
+    <div class="app">
+        <h1>Weather</h1>
 
-    <form method="get">
-        <input type="text" name="city" placeholder="Enter city name">
-        <button type="submit">Search</button>
-    </form>
+        <form method="get">
+            <input type="text" name="city" placeholder="Search city" required>
+            <button type="submit">Search</button>
+        </form>
 
-    {% if error %}
-    <p style="color: red;">{{ error }}</p>
-    {% endif %}
+        {% if error %}
+        <div class="error">{{ error }}</div>
+        {% endif %}
 
-    {% if weather %}
-    <h2>{{ weather.city }}, {{ weather.country }}</h2>
-    <img src="https://openweathermap.org/img/wn/{{ weather.icon }}@2x.png" alt="icon">
-    <p>{{ weather.temp }}°C - {{ weather.description }}</p>
-    <p>Feels like: {{ weather.feels_like }}°C</p>
-    <p>Humidity: {{ weather.humidity }}%</p>
-    <p>Wind: {{ weather.wind }} m/s</p>
-    {% endif %}
+        {% if weather %}
+        <div class="card">
+            <div class="city">{{ weather.city }}, {{ weather.country }}</div>
+            <img src="https://openweathermap.org/img/wn/{{ weather.icon }}@2x.png" alt="" width="80" height="80">
+            <div class="temp">{{ weather.temp }}°</div>
+            <div class="desc">{{ weather.description }}</div>
+            <div class="details">
+                <div><span>Feels like</span><strong>{{ weather.feels_like }}°</strong></div>
+                <div><span>Humidity</span><strong>{{ weather.humidity }}%</strong></div>
+                <div><span>Wind</span><strong>{{ weather.wind }} m/s</strong></div>
+            </div>
+        </div>
+        {% endif %}
 
-    {% if recent %}
-    <h3>Recent searches</h3>
-    <ul>
-        {% for city in recent %}
-        <li><a href="?city={{ city.name }}">{{ city.name }}</a></li>
-        {% endfor %}
-    </ul>
-    {% endif %}
+        {% if recent %}
+        <div class="recent">
+            <h3>Recent</h3>
+            {% for city in recent %}
+            <a href="?city={{ city.name }}">{{ city.name }}</a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
 </body>
 
 </html>
