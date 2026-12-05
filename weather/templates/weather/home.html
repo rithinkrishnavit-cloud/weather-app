@@ -3,183 +3,346 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Weather</title>
     <style>
-        * {
+        *,
+        *::before,
+        *::after {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
         }
 
+        html,
         body {
-            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-            background: #f4f6f8;
-            color: #1f2933;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            padding: 48px 16px;
+            height: 100%;
+            overflow: hidden;
+            overscroll-behavior: none;
         }
 
-        .app {
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display",
+                "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+            background: #fbfbfb;
+            color: #111;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .screen {
+            --c1: #b9c6d6;
+            --c2: #9fb0c4;
+            --c3: #dde5ee;
+            --pad: clamp(20px, 5vw, 64px);
+            position: relative;
+            display: grid;
+            grid-template-rows: auto 1fr auto;
             width: 100%;
-            max-width: 380px;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
         }
 
-        h1 {
-            font-size: 20px;
-            font-weight: 600;
-            margin-bottom: 20px;
+        .theme-clear {
+            --c1: #ffb347;
+            --c2: #f4623a;
+            --c3: #ffd9a0;
         }
 
-        form {
+        .theme-clouds {
+            --c1: #c9d3df;
+            --c2: #a3b1c2;
+            --c3: #e4e9ef;
+        }
+
+        .theme-rain,
+        .theme-drizzle {
+            --c1: #5fc8dd;
+            --c2: #8ad3e5;
+            --c3: #c3e8f0;
+        }
+
+        .theme-thunderstorm {
+            --c1: #a3a8dc;
+            --c2: #8187c4;
+            --c3: #c5c8e8;
+        }
+
+        .theme-snow {
+            --c1: #d6e6f5;
+            --c2: #b7d0e8;
+            --c3: #eef5fb;
+        }
+
+        .glow {
+            position: absolute;
+            top: -40px;
+            left: -40px;
+            right: -40px;
+            height: 70%;
+            z-index: 0;
+            background:
+                radial-gradient(circle at 25% 45%, var(--c1) 0%, transparent 60%),
+                radial-gradient(circle at 85% 30%, var(--c2) 0%, transparent 55%),
+                radial-gradient(circle at 55% 85%, var(--c3) 0%, transparent 55%);
+            filter: blur(28px);
+            -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent 100%);
+            mask-image: linear-gradient(to bottom, #000 60%, transparent 100%);
+        }
+
+        header,
+        main,
+        footer {
+            position: relative;
+            z-index: 1;
+            padding-left: max(var(--pad), env(safe-area-inset-left));
+            padding-right: max(var(--pad), env(safe-area-inset-right));
+        }
+
+        /* ---------- Header ---------- */
+        header {
             display: flex;
-            gap: 8px;
-            margin-bottom: 20px;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            padding-top: 24px;
         }
 
-        input {
-            flex: 1;
-            padding: 12px 14px;
-            border: 1px solid #d5dbe1;
-            border-radius: 10px;
-            font-size: 15px;
+        header>div {
+            min-width: 0;
+        }
+
+        .date {
+            font-size: 0.8125rem;
+            color: #111;
+        }
+
+        .place {
+            font-size: 0.9375rem;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .search input {
+            width: clamp(120px, 30vw, 220px);
+            min-height: 44px;
+            padding: 10px 0;
+            border: 0;
+            border-bottom: 1px solid #111;
+            background: transparent;
+            font: inherit;
+            font-size: 1rem;
+            text-align: right;
             outline: none;
+            border-radius: 0;
         }
 
-        input:focus {
-            border-color: #2563eb;
+        .search input::placeholder {
+            color: #444;
         }
 
-        button {
-            padding: 12px 18px;
-            border: none;
-            border-radius: 10px;
-            background: #2563eb;
-            color: #fff;
-            font-size: 15px;
-            cursor: pointer;
+        .search input:focus-visible {
+            border-bottom-width: 3px;
         }
 
-        button:hover {
-            background: #1d4ed8;
+        /* ---------- Main ---------- */
+        main {
+            align-self: end;
+            min-height: 0;
+            padding-bottom: 20px;
         }
 
-        .card {
-            background: #fff;
-            border-radius: 16px;
-            padding: 24px;
-            text-align: center;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-        }
-
-        .city {
-            font-size: 18px;
-            font-weight: 600;
+        .temp-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 4px 16px;
         }
 
         .temp {
-            font-size: 56px;
-            font-weight: 300;
-            margin: 4px 0;
+            display: flex;
+            align-items: baseline;
+        }
+
+        .num {
+            font-size: clamp(4.5rem, min(22vh, 32vw), 16rem);
+            font-weight: 700;
+            line-height: 1;
+            letter-spacing: -0.05em;
+        }
+
+        .unit {
+            font-size: clamp(1.1rem, 3vh, 2rem);
+            margin-left: 6px;
+        }
+
+        .side {
+            font-size: clamp(0.8rem, 2vh, 1rem);
+            line-height: 1.8;
+            text-align: right;
+            padding-bottom: 0.9rem;
+        }
+
+        .side span {
+            color: #6b6b6b;
+        }
+
+        .bar {
+            height: 4px;
+            background: #111;
+            margin: 6px 0 14px;
         }
 
         .desc {
-            color: #6b7785;
-            margin-bottom: 20px;
+            font-size: clamp(1.25rem, 4vh, 2.25rem);
+            line-height: 1.15;
+            letter-spacing: -0.01em;
         }
 
-        .details {
-            display: flex;
-            justify-content: space-around;
-            border-top: 1px solid #eef1f4;
-            padding-top: 16px;
-        }
-
-        .details span {
-            display: block;
-            font-size: 12px;
-            color: #6b7785;
-        }
-
-        .details strong {
-            font-size: 15px;
-            font-weight: 600;
+        .hint {
+            font-size: clamp(1.25rem, 4vh, 2.25rem);
+            color: #6b6b6b;
         }
 
         .error {
-            background: #fdecec;
+            font-size: 1rem;
             color: #b42318;
-            padding: 12px 14px;
-            border-radius: 10px;
-            font-size: 14px;
+            margin-bottom: 20px;
         }
 
-        .recent {
-            margin-top: 24px;
+        /* ---------- Recent ---------- */
+        footer {
+            padding-bottom: 20px;
         }
 
-        .recent h3 {
-            font-size: 13px;
-            color: #6b7785;
+        footer h3 {
+            font-size: 0.75rem;
             font-weight: 500;
+            color: #6b6b6b;
             margin-bottom: 8px;
         }
 
-        .recent a {
-            display: inline-block;
-            padding: 6px 12px;
-            margin: 0 6px 6px 0;
-            background: #fff;
-            border: 1px solid #e3e8ed;
-            border-radius: 20px;
-            font-size: 13px;
-            color: #1f2933;
-            text-decoration: none;
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            max-height: 94px;
+            overflow: hidden;
+            padding: 3px;
+            margin: -3px;
         }
 
-        .recent a:hover {
-            border-color: #2563eb;
-            color: #2563eb;
+        .chips a {
+            display: inline-flex;
+            align-items: center;
+            min-height: 40px;
+            padding: 0 14px;
+            border: 1px solid #d6d6d6;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.85);
+            color: #111;
+            font-size: 0.875rem;
+            text-decoration: none;
+            transition: transform 100ms ease-out;
+        }
+
+        .chips a:active {
+            transform: scale(0.97);
+        }
+
+        a:focus-visible {
+            outline: 2px solid #111;
+            outline-offset: 2px;
+        }
+
+        /* ---------- Short screens (phone landscape) ---------- */
+        @media (max-height: 460px) {
+            header {
+                padding-top: 12px;
+            }
+
+            .num {
+                font-size: clamp(3.5rem, 24vh, 8rem);
+            }
+
+            main {
+                padding-bottom: 8px;
+            }
+
+            footer {
+                padding-bottom: 10px;
+            }
+
+            footer h3 {
+                display: none;
+            }
+
+            .chips {
+                max-height: 44px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .chips a {
+                transition: none;
+            }
         }
     </style>
 </head>
 
 <body>
-    <div class="app">
-        <h1>Weather</h1>
+    <div class="screen theme-{{ weather.condition|default:'default' }}">
+        <div class="glow"></div>
 
-        <form method="get">
-            <input type="text" name="city" placeholder="Search city" required>
-            <button type="submit">Search</button>
-        </form>
-
-        {% if error %}
-        <div class="error">{{ error }}</div>
-        {% endif %}
-
-        {% if weather %}
-        <div class="card">
-            <div class="city">{{ weather.city }}, {{ weather.country }}</div>
-            <img src="https://openweathermap.org/img/wn/{{ weather.icon }}@2x.png" alt="" width="80" height="80">
-            <div class="temp">{{ weather.temp }}°</div>
-            <div class="desc">{{ weather.description }}</div>
-            <div class="details">
-                <div><span>Feels like</span><strong>{{ weather.feels_like }}°</strong></div>
-                <div><span>Humidity</span><strong>{{ weather.humidity }}%</strong></div>
-                <div><span>Wind</span><strong>{{ weather.wind }} m/s</strong></div>
+        <header>
+            <div>
+                <div class="date">{% now "D, M j" %}</div>
+                <div class="place">
+                    {% if weather %}{{ weather.city }}, {{ weather.country }}{% else %}Weather{% endif %}
+                </div>
             </div>
-        </div>
-        {% endif %}
+            <form class="search" method="get">
+                <input type="search" name="city" placeholder="Search city" aria-label="Search city"
+                    enterkeyhint="search" autocomplete="off" required>
+            </form>
+        </header>
+
+        <main>
+            {% if error %}
+            <p class="error" role="alert">{{ error }}</p>
+            {% endif %}
+
+            {% if weather %}
+            <div class="temp-row">
+                <div class="temp">
+                    <span class="num">{{ weather.temp }}</span>
+                    <span class="unit">°C</span>
+                </div>
+                <div class="side">
+                    <div><span>Feels like</span> {{ weather.feels_like }}°C</div>
+                    <div><span>Humidity</span> {{ weather.humidity }}%</div>
+                    <div><span>Wind</span> {{ weather.wind }} m/s</div>
+                </div>
+            </div>
+            <div class="bar"></div>
+            <div class="desc">{{ weather.description }}</div>
+            {% elif not error %}
+            <p class="hint">Search a city to see the weather</p>
+            {% endif %}
+        </main>
 
         {% if recent %}
-        <div class="recent">
+        <footer>
             <h3>Recent</h3>
-            {% for city in recent %}
-            <a href="?city={{ city.name }}">{{ city.name }}</a>
-            {% endfor %}
-        </div>
+            <div class="chips">
+                {% for city in recent %}
+                <a href="?city={{ city.name|urlencode }}">{{ city.name }}</a>
+                {% endfor %}
+            </div>
+        </footer>
         {% endif %}
     </div>
 </body>
