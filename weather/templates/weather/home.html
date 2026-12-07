@@ -39,7 +39,7 @@
             --g1: #d3e0ea;
             --g2: #7e9dbd;
             --g3: #3d5a8e;
-            --col: 440px;
+            --col: 360px;
             position: relative;
             width: 100%;
             height: 100vh;
@@ -79,7 +79,7 @@
             left: -12%;
             right: -12%;
             bottom: 0;
-            height: 50%;
+            height: 58%;
             z-index: 0;
             pointer-events: none;
             background:
@@ -97,9 +97,9 @@
             flex-direction: column;
             align-items: center;
             text-align: center;
-            gap: clamp(12px, 2.2vh, 24px);
+            gap: clamp(10px, 2vh, 20px);
             padding:
-                max(16px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+                max(16px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
         }
 
         /* Search */
@@ -110,14 +110,14 @@
 
         .search input {
             width: 100%;
-            height: 52px;
-            padding: 0 56px 0 22px;
+            height: 44px;
+            padding: 0 48px 0 18px;
             border: 1px solid rgba(0, 0, 0, 0.08);
             border-radius: 999px;
             background: rgba(255, 255, 255, 0.6);
             color: #2b2927;
             font: inherit;
-            font-size: 1.0625rem;
+            font-size: 1rem;
             outline: none;
             -webkit-appearance: none;
             appearance: none;
@@ -139,10 +139,10 @@
 
         .search button {
             position: absolute;
-            top: 3px;
-            right: 3px;
-            width: 46px;
-            height: 46px;
+            top: 2px;
+            right: 2px;
+            width: 40px;
+            height: 40px;
             display: grid;
             place-items: center;
             border: 0;
@@ -157,47 +157,47 @@
         }
 
         .search svg {
-            width: 22px;
-            height: 22px;
+            width: 20px;
+            height: 20px;
         }
 
         /* City and date */
         .place-block {
-            margin-top: clamp(4px, 2vh, 24px);
+            margin-top: clamp(4px, 2vh, 20px);
             max-width: 100%;
         }
 
         .place {
-            font-size: clamp(2rem, min(8.5vw, 5.5vh), 4rem);
+            font-size: clamp(1.5rem, 3.6vh + 0.8vw, 2.4rem);
             font-weight: 400;
-            line-height: 1.1;
-            letter-spacing: -0.02em;
+            line-height: 1.15;
+            letter-spacing: -0.01em;
             overflow-wrap: anywhere;
         }
 
         .datetime {
-            margin-top: 4px;
-            font-size: clamp(1rem, min(4vw, 2.6vh), 1.6rem);
+            margin-top: 2px;
+            font-size: clamp(0.875rem, 1.9vh, 1.1rem);
             color: #5a5755;
         }
 
         /* Temperature */
         .now {
-            margin-top: auto;
+            margin-block: auto;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 4px;
+            gap: 2px;
             max-width: 100%;
         }
 
         .cond {
-            font-size: clamp(1.05rem, min(4.4vw, 2.8vh), 1.75rem);
+            font-size: clamp(0.875rem, 1.9vh, 1.05rem);
             color: #4a4745;
         }
 
         .temp {
-            font-size: clamp(6rem, min(34vw, 24vh), 18rem);
+            font-size: clamp(4.5rem, min(17vh, 26vw), 11rem);
             font-weight: 200;
             line-height: 1;
             letter-spacing: -0.04em;
@@ -206,35 +206,42 @@
         }
 
         .hint {
-            font-size: clamp(1.25rem, min(5vw, 3vh), 2rem);
+            font-size: clamp(1.1rem, 3vh, 1.5rem);
             color: #5a5755;
             max-width: var(--col);
         }
 
         .error {
             max-width: var(--col);
-            padding: 14px 18px;
-            border-radius: 16px;
+            padding: 12px 16px;
+            border-radius: 14px;
             background: rgba(255, 255, 255, 0.75);
             color: #a3200f;
-            font-size: 1.05rem;
+            font-size: 0.95rem;
         }
 
-        /* Recent searches */
-        .bottom {
-            margin-top: auto;
-            width: min(100%, var(--col));
-            display: flex;
-            justify-content: center;
+        /* Glass (used by the Recent chips) */
+        .glass {
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            -webkit-backdrop-filter: blur(14px);
+            backdrop-filter: blur(14px);
         }
 
+        @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+            .glass {
+                background: rgba(255, 255, 255, 0.8);
+            }
+        }
+
+        /* Recent */
         .recent {
-            width: 100%;
+            width: min(100%, var(--col));
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
-            gap: 10px;
-            max-height: 50px;
+            gap: 8px;
+            max-height: 42px;
             overflow: hidden;
             padding: 3px;
             margin: -3px;
@@ -243,15 +250,11 @@
         .recent a {
             display: inline-flex;
             align-items: center;
-            min-height: 44px;
-            padding: 0 18px;
+            min-height: 36px;
+            padding: 0 14px;
             border-radius: 999px;
-            background: rgba(255, 255, 255, 0.5);
-            border: 1px solid rgba(255, 255, 255, 0.55);
-            -webkit-backdrop-filter: blur(14px);
-            backdrop-filter: blur(14px);
             color: #2b2927;
-            font-size: 1rem;
+            font-size: 0.85rem;
             text-decoration: none;
             transition: transform 100ms ease-out;
         }
@@ -265,114 +268,34 @@
             outline-offset: 1px;
         }
 
-        @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-            .recent a {
-                background: rgba(255, 255, 255, 0.85);
-            }
-        }
-
-        /* ---------- Tablet (600px and up) ---------- */
+        /* ---------- Tablet and desktop: wider column ---------- */
         @media (min-width: 600px) {
             .screen {
-                --col: 560px;
-            }
-
-            .search input {
-                height: 60px;
-                padding: 0 64px 0 26px;
-                font-size: 1.25rem;
-            }
-
-            .search button {
-                width: 54px;
-                height: 54px;
-            }
-
-            .search svg {
-                width: 26px;
-                height: 26px;
-            }
-
-            .error {
-                font-size: 1.2rem;
-            }
-
-            .recent {
-                max-height: 60px;
-                gap: 12px;
-            }
-
-            .recent a {
-                min-height: 52px;
-                padding: 0 24px;
-                font-size: 1.15rem;
+                --col: 420px;
             }
         }
 
-        /* ---------- Laptop and desktop ---------- */
-        @media (min-width: 1024px) {
+        @media (min-width: 1200px) {
             .screen {
-                --col: 640px;
+                --col: 460px;
             }
         }
 
-        /* ---------- Landscape and short screens: two columns ---------- */
+        /* ---------- Small phones in portrait ---------- */
+        @media (max-height: 520px) and (orientation: portrait) {
+            .recent {
+                display: none;
+            }
+        }
+
+        /* ---------- Landscape and short screens ---------- */
         @media (orientation: landscape) and (max-height: 540px) {
-            .layout {
-                display: grid;
-                grid-template-columns: 1fr 1fr;
-                grid-template-rows: auto 1fr;
-                grid-template-areas:
-                    "place search"
-                    "now   bottom";
-                column-gap: 24px;
-                row-gap: 10px;
-                align-items: center;
-                justify-items: center;
-            }
-
-            .search {
-                grid-area: search;
-            }
-
-            .place-block {
-                grid-area: place;
-                margin-top: 0;
-            }
-
-            .now {
-                grid-area: now;
-                margin: 0;
-            }
-
-            .bottom {
-                grid-area: bottom;
-                margin: 0;
-                align-self: start;
-            }
-
             .temp {
-                font-size: clamp(4rem, 36vh, 9rem);
-            }
-
-            .search input {
-                height: 48px;
-                font-size: 1.0625rem;
-            }
-
-            .search button {
-                width: 42px;
-                height: 42px;
+                font-size: clamp(3.5rem, 26vh, 7rem);
             }
 
             .recent {
-                max-height: 104px;
-            }
-
-            .recent a {
-                min-height: 44px;
-                font-size: 1rem;
-                padding: 0 18px;
+                display: none;
             }
         }
 
@@ -421,15 +344,13 @@
                 {% endif %}
             </section>
 
-            <footer class="bottom">
-                {% if recent %}
-                <nav class="recent" aria-label="Recent searches">
-                    {% for city in recent %}
-                    <a href="?city={{ city.name|urlencode }}">{{ city.name }}</a>
-                    {% endfor %}
-                </nav>
-                {% endif %}
-            </footer>
+            {% if recent %}
+            <nav class="recent" aria-label="Recent searches">
+                {% for city in recent %}
+                <a class="glass" href="?city={{ city.name|urlencode }}">{{ city.name }}</a>
+                {% endfor %}
+            </nav>
+            {% endif %}
         </div>
     </div>
 
@@ -437,19 +358,20 @@
         (function () {
             // City local time (falls back to the device time)
             var el = document.getElementById('datetime');
-            if (!el) return;
-            var off = el.getAttribute('data-offset');
-            var hasOff = off !== null && off !== '' && !isNaN(Number(off));
-            var now = hasOff ? new Date(Date.now() + Number(off) * 1000) : new Date();
-            var tz = hasOff ? { timeZone: 'UTC' } : {};
-            try {
-                var day = new Intl.DateTimeFormat('en-US',
-                    Object.assign({ weekday: 'long', month: 'long', day: 'numeric' }, tz)).format(now);
-                var time = new Intl.DateTimeFormat('en-US',
-                    Object.assign({ hour: '2-digit', minute: '2-digit', hour12: true }, tz)).format(now)
-                    .replace(/\s?(AM|PM)/i, function (m) { return m.trim().toLowerCase(); });
-                el.textContent = day + ', ' + time;
-            } catch (e) { /* keep the server text */ }
+            if (el) {
+                var off = el.getAttribute('data-offset');
+                var hasOff = off !== null && off !== '' && !isNaN(Number(off));
+                var now = hasOff ? new Date(Date.now() + Number(off) * 1000) : new Date();
+                var tz = hasOff ? { timeZone: 'UTC' } : {};
+                try {
+                    var day = new Intl.DateTimeFormat('en-US',
+                        Object.assign({ weekday: 'long', month: 'long', day: 'numeric' }, tz)).format(now);
+                    var time = new Intl.DateTimeFormat('en-US',
+                        Object.assign({ hour: '2-digit', minute: '2-digit', hour12: true }, tz)).format(now)
+                        .replace(/\s?(AM|PM)/i, function (m) { return m.trim().toLowerCase(); });
+                    el.textContent = day + ', ' + time;
+                } catch (e) { /* keep the server text */ }
+            }
         })();
     </script>
 </body>
