@@ -79,7 +79,7 @@
             left: -12%;
             right: -12%;
             bottom: 0;
-            height: 58%;
+            height: 52%;
             z-index: 0;
             pointer-events: none;
             background:
@@ -183,7 +183,7 @@
 
         /* Temperature */
         .now {
-            margin-top: auto;
+            margin-block: auto;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -220,7 +220,7 @@
             font-size: 0.95rem;
         }
 
-        /* Glass */
+        /* Glass (used by the recent chips) */
         .glass {
             background: rgba(255, 255, 255, 0.5);
             border: 1px solid rgba(255, 255, 255, 0.55);
@@ -234,46 +234,9 @@
             }
         }
 
-        /* Stats */
-        .stats {
-            width: min(100%, var(--col));
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-            padding: 14px 10px;
-            border-radius: 22px;
-        }
-
-        .stat {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 2px;
-            min-width: 0;
-        }
-
-        .stat svg {
-            width: clamp(24px, 3.6vh, 30px);
-            height: clamp(24px, 3.6vh, 30px);
-            fill: none;
-            stroke: #2b2927;
-            stroke-width: 1.4;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-        }
-
-        .val {
-            font-size: clamp(0.95rem, 2.2vh, 1.15rem);
-            color: #2b2927;
-        }
-
-        .lbl {
-            font-size: 0.75rem;
-            color: #5f5b59;
-        }
-
         /* Recent */
         .recent {
+            margin-top: auto;
             width: min(100%, var(--col));
             display: flex;
             flex-wrap: wrap;
@@ -282,7 +245,6 @@
             max-height: 42px;
             overflow: hidden;
             padding: 3px;
-            margin: -3px;
         }
 
         .recent a {
@@ -306,60 +268,7 @@
             outline-offset: 1px;
         }
 
-        /* Listen button */
-        .bottom {
-            margin-top: auto;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .listen-btn {
-            width: clamp(52px, 8.5vh, 68px);
-            height: clamp(52px, 8.5vh, 68px);
-            display: grid;
-            place-items: center;
-            border: 1px solid rgba(255, 255, 255, 0.45);
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.25);
-            -webkit-backdrop-filter: blur(8px);
-            backdrop-filter: blur(8px);
-            color: #fff;
-            cursor: pointer;
-            transition: transform 100ms ease-out, background 150ms ease-out;
-        }
-
-        .listen-btn:active {
-            transform: scale(0.95);
-        }
-
-        .listen-btn[aria-pressed="true"] {
-            background: rgba(255, 255, 255, 0.5);
-        }
-
-        .listen-btn:focus-visible {
-            outline: 2px solid #fff;
-            outline-offset: 3px;
-        }
-
-        .listen-btn svg {
-            width: 46%;
-            height: 46%;
-            fill: none;
-            stroke: currentColor;
-            stroke-width: 1.5;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-        }
-
-        .listen-label {
-            font-size: 0.9rem;
-            color: #fff;
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-        }
-
-        /* ---------- Tablet and desktop: wider column, same design ---------- */
+        /* ---------- Tablet and desktop: wider column ---------- */
         @media (min-width: 600px) {
             .screen {
                 --col: 420px;
@@ -379,16 +288,15 @@
             }
         }
 
-        /* ---------- Landscape and short screens: two columns ---------- */
+        /* ---------- Landscape and short screens ---------- */
         @media (orientation: landscape) and (max-height: 540px) {
             .layout {
                 display: grid;
-                grid-template-columns: 1fr 1fr;
-                grid-template-rows: auto 1fr auto;
+                grid-template-columns: 1fr minmax(220px, 360px);
+                grid-template-rows: auto 1fr;
                 grid-template-areas:
                     "place search"
-                    "now   stats"
-                    "now   bottom";
+                    "now   now";
                 column-gap: 24px;
                 row-gap: 10px;
                 align-items: center;
@@ -402,6 +310,8 @@
             .place-block {
                 grid-area: place;
                 margin-top: 0;
+                justify-self: start;
+                text-align: left;
             }
 
             .now {
@@ -409,30 +319,17 @@
                 margin: 0;
             }
 
-            .stats {
-                grid-area: stats;
-            }
-
-            .bottom {
-                grid-area: bottom;
-                margin: 0;
-                flex-direction: row;
-                gap: 12px;
-            }
-
             .recent {
                 display: none;
             }
 
             .temp {
-                font-size: clamp(3.5rem, 26vh, 7rem);
+                font-size: clamp(3.5rem, 30vh, 8rem);
             }
         }
 
         @media (prefers-reduced-motion: reduce) {
-
-            .recent a,
-            .listen-btn {
+            .recent a {
                 transition: none;
             }
         }
@@ -476,33 +373,6 @@
                 {% endif %}
             </section>
 
-            {% if weather %}
-            <section class="stats glass" aria-label="Weather details">
-                <div class="stat">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z" />
-                    </svg>
-                    <p class="val">{{ weather.feels_like }}°</p>
-                    <p class="lbl">Feels like</p>
-                </div>
-                <div class="stat">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
-                    </svg>
-                    <p class="val">{{ weather.humidity }}%</p>
-                    <p class="lbl">Humidity</p>
-                </div>
-                <div class="stat">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path
-                            d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2" />
-                    </svg>
-                    <p class="val">{{ weather.wind|floatformat:1 }} m/s</p>
-                    <p class="lbl">Wind</p>
-                </div>
-            </section>
-            {% endif %}
-
             {% if recent %}
             <nav class="recent" aria-label="Recent searches">
                 {% for city in recent %}
@@ -510,21 +380,6 @@
                 {% endfor %}
             </nav>
             {% endif %}
-
-            <footer class="bottom">
-                {% if weather %}
-                <button type="button" class="listen-btn" id="listen" aria-pressed="false" aria-labelledby="listenLabel"
-                    data-text="Weather in {{ weather.city }}. {{ weather.temp }} degrees Celsius, {{ weather.description|lower }}. Feels like {{ weather.feels_like }} degrees. Humidity {{ weather.humidity }} percent. Wind {{ weather.wind|floatformat:'-1' }} metres per second.">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <circle cx="9" cy="8" r="3.5" />
-                        <path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6" />
-                        <path d="M16.5 6.5c1.2 1 1.2 3.9 0 5" />
-                        <path d="M19 4.5c2.2 2 2.2 7.1 0 9" />
-                    </svg>
-                </button>
-                <span class="listen-label" id="listenLabel">Listen to forecast</span>
-                {% endif %}
-            </footer>
         </div>
     </div>
 
@@ -532,44 +387,19 @@
         (function () {
             // City local time (falls back to the device time)
             var el = document.getElementById('datetime');
-            if (el) {
-                var off = el.getAttribute('data-offset');
-                var hasOff = off !== null && off !== '' && !isNaN(Number(off));
-                var now = hasOff ? new Date(Date.now() + Number(off) * 1000) : new Date();
-                var tz = hasOff ? { timeZone: 'UTC' } : {};
-                try {
-                    var day = new Intl.DateTimeFormat('en-US',
-                        Object.assign({ weekday: 'long', month: 'long', day: 'numeric' }, tz)).format(now);
-                    var time = new Intl.DateTimeFormat('en-US',
-                        Object.assign({ hour: '2-digit', minute: '2-digit', hour12: true }, tz)).format(now)
-                        .replace(/\s?(AM|PM)/i, function (m) { return m.trim().toLowerCase(); });
-                    el.textContent = day + ', ' + time;
-                } catch (e) { /* keep the server text */ }
-            }
-
-            // Listen to forecast
-            var btn = document.getElementById('listen');
-            var label = document.getElementById('listenLabel');
-            if (!btn) return;
-            if (!('speechSynthesis' in window)) { btn.closest('.bottom').hidden = true; return; }
-
-            function setState(on) {
-                btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-                label.textContent = on ? 'Stop' : 'Listen to forecast';
-            }
-            btn.addEventListener('click', function () {
-                if (window.speechSynthesis.speaking) {
-                    window.speechSynthesis.cancel();
-                    setState(false);
-                    return;
-                }
-                var u = new SpeechSynthesisUtterance(btn.getAttribute('data-text'));
-                u.lang = 'en-US';
-                u.onend = u.onerror = function () { setState(false); };
-                setState(true);
-                window.speechSynthesis.speak(u);
-            });
-            window.addEventListener('pagehide', function () { window.speechSynthesis.cancel(); });
+            if (!el) return;
+            var off = el.getAttribute('data-offset');
+            var hasOff = off !== null && off !== '' && !isNaN(Number(off));
+            var now = hasOff ? new Date(Date.now() + Number(off) * 1000) : new Date();
+            var tz = hasOff ? { timeZone: 'UTC' } : {};
+            try {
+                var day = new Intl.DateTimeFormat('en-US',
+                    Object.assign({ weekday: 'long', month: 'long', day: 'numeric' }, tz)).format(now);
+                var time = new Intl.DateTimeFormat('en-US',
+                    Object.assign({ hour: '2-digit', minute: '2-digit', hour12: true }, tz)).format(now)
+                    .replace(/\s?(AM|PM)/i, function (m) { return m.trim().toLowerCase(); });
+                el.textContent = day + ', ' + time;
+            } catch (e) { /* keep the server text */ }
         })();
     </script>
 </body>
