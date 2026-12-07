@@ -15,10 +15,6 @@
             padding: 0;
         }
 
-        [hidden] {
-            display: none !important;
-        }
-
         html,
         body {
             height: 100%;
@@ -64,7 +60,7 @@
 
         .theme-thunderstorm {
             --g1: #dcd9ee;
-            --g2: #8683c4;
+            --g2: #9a97d2;
             --g3: #3a3577;
         }
 
@@ -79,7 +75,7 @@
             left: -12%;
             right: -12%;
             bottom: 0;
-            height: 52%;
+            height: 58%;
             z-index: 0;
             pointer-events: none;
             background:
@@ -99,7 +95,7 @@
             text-align: center;
             gap: clamp(10px, 2vh, 20px);
             padding:
-                max(16px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+                max(16px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) clamp(110px, 26vh, 260px) max(20px, env(safe-area-inset-left));
         }
 
         /* Search */
@@ -183,7 +179,7 @@
 
         /* Temperature */
         .now {
-            margin-block: auto;
+            margin-top: auto;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -220,7 +216,44 @@
             font-size: 0.95rem;
         }
 
-        /* Glass (used by the recent chips) */
+        /* Stats (no card) */
+        .stats {
+            width: min(100%, var(--col));
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            padding: 4px 0;
+        }
+
+        .stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        .stat svg {
+            width: clamp(24px, 3.6vh, 30px);
+            height: clamp(24px, 3.6vh, 30px);
+            fill: none;
+            stroke: #2b2927;
+            stroke-width: 1.4;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .val {
+            font-size: clamp(0.95rem, 2.2vh, 1.15rem);
+            color: #2b2927;
+        }
+
+        .lbl {
+            font-size: 0.75rem;
+            color: #2b2927;
+        }
+
+        /* Recent */
         .glass {
             background: rgba(255, 255, 255, 0.5);
             border: 1px solid rgba(255, 255, 255, 0.55);
@@ -234,9 +267,7 @@
             }
         }
 
-        /* Recent */
         .recent {
-            margin-top: auto;
             width: min(100%, var(--col));
             display: flex;
             flex-wrap: wrap;
@@ -245,6 +276,7 @@
             max-height: 42px;
             overflow: hidden;
             padding: 3px;
+            margin: -3px;
         }
 
         .recent a {
@@ -268,7 +300,7 @@
             outline-offset: 1px;
         }
 
-        /* ---------- Tablet and desktop: wider column ---------- */
+        /* ---------- Tablet and desktop: wider column, same design ---------- */
         @media (min-width: 600px) {
             .screen {
                 --col: 420px;
@@ -288,19 +320,24 @@
             }
         }
 
-        /* ---------- Landscape and short screens ---------- */
+        /* ---------- Landscape and short screens: two columns ---------- */
         @media (orientation: landscape) and (max-height: 540px) {
+            .gradient {
+                height: 34%;
+            }
+
             .layout {
                 display: grid;
-                grid-template-columns: 1fr minmax(220px, 360px);
+                grid-template-columns: 1fr 1fr;
                 grid-template-rows: auto 1fr;
                 grid-template-areas:
                     "place search"
-                    "now   now";
+                    "now   stats";
                 column-gap: 24px;
                 row-gap: 10px;
                 align-items: center;
                 justify-items: center;
+                padding-bottom: max(20px, env(safe-area-inset-bottom));
             }
 
             .search {
@@ -310,8 +347,6 @@
             .place-block {
                 grid-area: place;
                 margin-top: 0;
-                justify-self: start;
-                text-align: left;
             }
 
             .now {
@@ -319,12 +354,16 @@
                 margin: 0;
             }
 
+            .stats {
+                grid-area: stats;
+            }
+
             .recent {
                 display: none;
             }
 
             .temp {
-                font-size: clamp(3.5rem, 30vh, 8rem);
+                font-size: clamp(3.5rem, 26vh, 7rem);
             }
         }
 
@@ -372,6 +411,33 @@
                 <p class="hint">Search a city to see the weather</p>
                 {% endif %}
             </section>
+
+            {% if weather %}
+            <section class="stats" aria-label="Weather details">
+                <div class="stat">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z" />
+                    </svg>
+                    <p class="val">{{ weather.feels_like }}°</p>
+                    <p class="lbl">Feels like</p>
+                </div>
+                <div class="stat">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+                    </svg>
+                    <p class="val">{{ weather.humidity }}%</p>
+                    <p class="lbl">Humidity</p>
+                </div>
+                <div class="stat">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path
+                            d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2" />
+                    </svg>
+                    <p class="val">{{ weather.wind|floatformat:1 }} m/s</p>
+                    <p class="lbl">Wind</p>
+                </div>
+            </section>
+            {% endif %}
 
             {% if recent %}
             <nav class="recent" aria-label="Recent searches">
