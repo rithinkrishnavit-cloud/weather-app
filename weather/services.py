@@ -55,4 +55,6 @@ def _parse(data: dict) -> dict:
         "humidity": main["humidity"],
         "clouds": data.get("clouds", {}).get("all", 0),
         "wind": data["wind"]["speed"],
+        "condition": weather["main"].lower(),
+        "timezone": data["timezone"],
     }
