@@ -1,38 +1,29 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Weather</title>
+    <title>{% if weather %}{{ weather.city }} · {% endif %}Weather</title>
     <style>
-        *,
-        *::before,
-        *::after {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        html,
-        body {
-            height: 100%;
-            overflow: hidden;
-            overscroll-behavior: none;
-        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+        [hidden] { display: none !important; }
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display",
-                "Helvetica Neue", "Segoe UI", Arial, sans-serif;
-            background: #fbfbfb;
-            color: #111;
+                         "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+            background: #f9f6f2;
+            color: #2b2724;
             -webkit-font-smoothing: antialiased;
         }
 
+        .sr-only {
+            position: absolute; width: 1px; height: 1px; overflow: hidden;
+            clip: rect(0 0 0 0); white-space: nowrap;
+        }
+
         .screen {
-            --c1: #b9c6d6;
-            --c2: #9fb0c4;
-            --c3: #dde5ee;
+            --c1: #d4dde6; --c2: #8ea5bf; --c3: #3f5d8a;
             --pad: clamp(20px, 5vw, 64px);
             position: relative;
             display: grid;
@@ -41,310 +32,272 @@
             height: 100vh;
             height: 100dvh;
             overflow: hidden;
+            text-align: center;
             padding-top: env(safe-area-inset-top);
             padding-bottom: env(safe-area-inset-bottom);
+            background: linear-gradient(to bottom, #eeeae5 0%, #f9f6f2 55%);
         }
-
-        .theme-clear {
-            --c1: #ffb347;
-            --c2: #f4623a;
-            --c3: #ffd9a0;
-        }
-
-        .theme-clouds {
-            --c1: #c9d3df;
-            --c2: #a3b1c2;
-            --c3: #e4e9ef;
-        }
-
+        .theme-clear        { --c1: #fde7b0; --c2: #f7a94b; --c3: #b8380a; }
         .theme-rain,
-        .theme-drizzle {
-            --c1: #5fc8dd;
-            --c2: #8ad3e5;
-            --c3: #c3e8f0;
-        }
-
-        .theme-thunderstorm {
-            --c1: #a3a8dc;
-            --c2: #8187c4;
-            --c3: #c5c8e8;
-        }
-
-        .theme-snow {
-            --c1: #d6e6f5;
-            --c2: #b7d0e8;
-            --c3: #eef5fb;
-        }
+        .theme-drizzle      { --c1: #cfe2ee; --c2: #6f98bf; --c3: #2f4f82; }
+        .theme-thunderstorm { --c1: #cfd0e8; --c2: #7a7fb8; --c3: #3a3f7a; }
+        .theme-snow         { --c1: #eef4fa; --c2: #b5cde4; --c3: #43648f; }
+        .theme-cold         { --c1: #dbe9f4; --c2: #8fb3d6; --c3: #2f5486; }
+        .theme-hot          { --c1: #fbe6a8; --c2: #f28a22; --c3: #a82a00; }
 
         .glow {
             position: absolute;
-            top: -40px;
-            left: -40px;
-            right: -40px;
-            height: 70%;
+            left: -25%; right: -25%; bottom: -8%;
+            height: 60%;
             z-index: 0;
+            pointer-events: none;
             background:
-                radial-gradient(circle at 25% 45%, var(--c1) 0%, transparent 60%),
-                radial-gradient(circle at 85% 30%, var(--c2) 0%, transparent 55%),
-                radial-gradient(circle at 55% 85%, var(--c3) 0%, transparent 55%);
-            filter: blur(28px);
-            -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent 100%);
-            mask-image: linear-gradient(to bottom, #000 60%, transparent 100%);
+                radial-gradient(55% 60% at 50% 100%, var(--c3) 0%, transparent 100%),
+                radial-gradient(85% 85% at 50% 100%, var(--c2) 0%, transparent 100%),
+                radial-gradient(120% 110% at 50% 100%, var(--c1) 0%, transparent 100%);
+            filter: blur(12px);
         }
 
-        header,
-        main,
-        footer {
-            position: relative;
-            z-index: 1;
-            padding-left: max(var(--pad), env(safe-area-inset-left));
-            padding-right: max(var(--pad), env(safe-area-inset-right));
-        }
+        header, main, footer { position: relative; z-index: 1; }
 
         /* ---------- Header ---------- */
         header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 16px;
-            padding-top: 24px;
+            display: grid;
+            justify-items: center;
+            gap: clamp(6px, 1.5vh, 14px);
+            padding: clamp(12px, 2.5vh, 28px) var(--pad) 0;
         }
-
-        header>div {
-            min-width: 0;
-        }
-
-        .date {
-            font-size: 0.8125rem;
-            color: #111;
-        }
-
-        .place {
-            font-size: 0.9375rem;
-            font-weight: 700;
-            overflow-wrap: anywhere;
-        }
-
         .search input {
-            width: clamp(120px, 30vw, 220px);
+            width: min(320px, 80vw);
             min-height: 44px;
-            padding: 10px 0;
-            border: 0;
-            border-bottom: 1px solid #111;
-            background: transparent;
+            padding: 0 18px;
+            border: 1px solid rgba(43, 39, 36, 0.12);
+            border-radius: 22px;
+            background: rgba(255, 255, 255, 0.6);
             font: inherit;
             font-size: 1rem;
-            text-align: right;
+            text-align: center;
+            color: inherit;
             outline: none;
-            border-radius: 0;
         }
+        .search input::placeholder { color: #6b6560; }
+        .search input:focus-visible { outline: 2px solid #2b2724; outline-offset: 2px; }
 
-        .search input::placeholder {
-            color: #444;
-        }
-
-        .search input:focus-visible {
-            border-bottom-width: 3px;
-        }
+        .city { font-size: clamp(1.5rem, 3.6vh, 2.25rem); font-weight: 400; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+        .date { font-size: clamp(0.85rem, 1.9vh, 1rem); color: #6b6560; }
 
         /* ---------- Main ---------- */
         main {
-            align-self: end;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(6px, 1.8vh, 18px);
             min-height: 0;
-            padding-bottom: 20px;
+            padding: 0 var(--pad);
         }
-
-        .temp-row {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: flex-end;
-            gap: 4px 16px;
-        }
-
-        .temp {
-            display: flex;
-            align-items: baseline;
-        }
-
-        .num {
-            font-size: clamp(4.5rem, min(22vh, 32vw), 16rem);
-            font-weight: 700;
+        .desc  { font-size: clamp(0.9rem, 2vh, 1.1rem); color: #4a4540; }
+        .temp  {
+            font-size: clamp(4.5rem, min(17vh, 28vw), 11rem);
+            font-weight: 200;
             line-height: 1;
-            letter-spacing: -0.05em;
+            letter-spacing: -0.03em;
+            white-space: nowrap;
         }
+        .feels { font-size: clamp(0.8rem, 1.9vh, 1rem); color: #6b6560; }
+        .hint  { font-size: clamp(1.1rem, 2.6vh, 1.5rem); color: #6b6560; }
+        .error { font-size: 1rem; color: #b42318; }
 
-        .unit {
-            font-size: clamp(1.1rem, 3vh, 2rem);
-            margin-left: 6px;
+        .card {
+            display: flex;
+            justify-content: space-around;
+            gap: clamp(16px, 6vw, 48px);
+            width: min(360px, 100%);
+            padding: clamp(10px, 2vh, 18px) clamp(16px, 4vw, 28px);
+            border-radius: 22px;
+            background: rgba(255, 255, 255, 0.55);
+            -webkit-backdrop-filter: blur(14px);
+            backdrop-filter: blur(14px);
         }
-
-        .side {
-            font-size: clamp(0.8rem, 2vh, 1rem);
-            line-height: 1.8;
-            text-align: right;
-            padding-bottom: 0.9rem;
-        }
-
-        .side span {
-            color: #6b6b6b;
-        }
-
-        .bar {
-            height: 4px;
-            background: #111;
-            margin: 6px 0 14px;
-        }
-
-        .desc {
-            font-size: clamp(1.25rem, 4vh, 2.25rem);
-            line-height: 1.15;
-            letter-spacing: -0.01em;
-        }
-
-        .hint {
-            font-size: clamp(1.25rem, 4vh, 2.25rem);
-            color: #6b6b6b;
-        }
-
-        .error {
-            font-size: 1rem;
-            color: #b42318;
-            margin-bottom: 20px;
-        }
-
-        /* ---------- Recent ---------- */
-        footer {
-            padding-bottom: 20px;
-        }
-
-        footer h3 {
-            font-size: 0.75rem;
-            font-weight: 500;
-            color: #6b6b6b;
-            margin-bottom: 8px;
+        .stat { display: grid; justify-items: center; gap: 6px; font-size: 1rem; color: #3a3532; }
+        .stat svg {
+            width: clamp(22px, 3.6vh, 30px);
+            height: clamp(22px, 3.6vh, 30px);
+            fill: none; stroke: currentColor; stroke-width: 1.5;
+            stroke-linecap: round; stroke-linejoin: round;
         }
 
         .chips {
             display: flex;
             flex-wrap: wrap;
+            justify-content: center;
             gap: 8px;
             max-height: 94px;
             overflow: hidden;
             padding: 3px;
             margin: -3px;
         }
-
         .chips a {
             display: inline-flex;
             align-items: center;
             min-height: 40px;
             padding: 0 14px;
-            border: 1px solid #d6d6d6;
+            border: 1px solid rgba(43, 39, 36, 0.12);
             border-radius: 20px;
-            background: rgba(255, 255, 255, 0.85);
-            color: #111;
+            background: rgba(255, 255, 255, 0.6);
+            color: #2b2724;
             font-size: 0.875rem;
             text-decoration: none;
             transition: transform 100ms ease-out;
         }
+        .chips a:active { transform: scale(0.97); }
+        a:focus-visible { outline: 2px solid #2b2724; outline-offset: 2px; }
 
-        .chips a:active {
-            transform: scale(0.97);
+        /* ---------- Footer: listen button ---------- */
+        footer {
+            display: grid;
+            justify-items: center;
+            padding: 0 var(--pad) clamp(16px, 3.5vh, 32px);
         }
-
-        a:focus-visible {
-            outline: 2px solid #111;
-            outline-offset: 2px;
+        .listen {
+            display: grid;
+            justify-items: center;
+            gap: 10px;
+            border: 0;
+            background: none;
+            color: #fff;
+            font: inherit;
+            cursor: pointer;
         }
-
-        /* ---------- Short screens (phone landscape) ---------- */
-        @media (max-height: 460px) {
-            header {
-                padding-top: 12px;
-            }
-
-            .num {
-                font-size: clamp(3.5rem, 24vh, 8rem);
-            }
-
-            main {
-                padding-bottom: 8px;
-            }
-
-            footer {
-                padding-bottom: 10px;
-            }
-
-            footer h3 {
-                display: none;
-            }
-
-            .chips {
-                max-height: 44px;
-            }
+        .listen-circle {
+            display: grid;
+            place-items: center;
+            width: clamp(56px, 9vh, 76px);
+            height: clamp(56px, 9vh, 76px);
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            background: rgba(255, 255, 255, 0.2);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            transition: transform 100ms ease-out, background 150ms;
         }
+        .listen:active .listen-circle { transform: scale(0.95); }
+        .listen.is-speaking .listen-circle { background: rgba(255, 255, 255, 0.4); }
+        .listen:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 12px; }
+        .listen svg {
+            width: 36%; height: 36%;
+            fill: none; stroke: #fff; stroke-width: 1.6;
+            stroke-linecap: round; stroke-linejoin: round;
+        }
+        .listen-label { font-size: 0.9375rem; }
+
+        /* ---------- Short screens ---------- */
+        @media (max-height: 620px) { .chips { max-height: 44px; } }
+        @media (max-height: 500px) {
+            .chips, .feels, .listen-label { display: none; }
+            .search input { min-height: 40px; }
+        }
+        @media (max-height: 380px) { .date, .desc { display: none; } }
 
         @media (prefers-reduced-motion: reduce) {
-            .chips a {
-                transition: none;
-            }
+            .chips a, .listen-circle { transition: none; }
         }
     </style>
 </head>
-
 <body>
-    <div class="screen theme-{{ weather.condition|default:'default' }}">
+    <div class="screen theme-{{ weather.condition|default:'default' }}{% if weather and weather.temp >= 33 %} theme-hot{% elif weather and weather.temp <= 12 %} theme-cold{% endif %}">
         <div class="glow"></div>
 
         <header>
+            <form class="search" method="get">
+                <input type="search" name="city" placeholder="Search city"
+                       aria-label="Search city" enterkeyhint="search"
+                       autocomplete="off" required>
+            </form>
             <div>
-                <div class="date">{% now "D, M j" %}</div>
-                <div class="place">
+                <div class="city">
                     {% if weather %}{{ weather.city }}, {{ weather.country }}{% else %}Weather{% endif %}
                 </div>
+                <div class="date">{% now "l, F j" %}</div>
             </div>
-            <form class="search" method="get">
-                <input type="search" name="city" placeholder="Search city" aria-label="Search city"
-                    enterkeyhint="search" autocomplete="off" required>
-            </form>
         </header>
 
         <main>
             {% if error %}
-            <p class="error" role="alert">{{ error }}</p>
+                <p class="error" role="alert">{{ error }}</p>
             {% endif %}
 
             {% if weather %}
-            <div class="temp-row">
-                <div class="temp">
-                    <span class="num">{{ weather.temp }}</span>
-                    <span class="unit">°C</span>
+                <p class="desc">{{ weather.description }}</p>
+                <div class="temp">{{ weather.temp }}°C</div>
+                <p class="feels">Feels like {{ weather.feels_like }}°C</p>
+
+                <div class="card">
+                    <div class="stat">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+                        <span>{{ weather.clouds }}%</span>
+                        <span class="sr-only">cloud cover</span>
+                    </div>
+                    <div class="stat">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                        <span>{{ weather.humidity }}%</span>
+                        <span class="sr-only">humidity</span>
+                    </div>
+                    <div class="stat">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+                        <span>{{ weather.wind }} m/s</span>
+                        <span class="sr-only">wind speed</span>
+                    </div>
                 </div>
-                <div class="side">
-                    <div><span>Feels like</span> {{ weather.feels_like }}°C</div>
-                    <div><span>Humidity</span> {{ weather.humidity }}%</div>
-                    <div><span>Wind</span> {{ weather.wind }} m/s</div>
-                </div>
-            </div>
-            <div class="bar"></div>
-            <div class="desc">{{ weather.description }}</div>
             {% elif not error %}
-            <p class="hint">Search a city to see the weather</p>
+                <p class="hint">Search a city to see the weather</p>
+            {% endif %}
+
+            {% if recent %}
+                <div class="chips">
+                    {% for city in recent %}
+                        <a href="?city={{ city.name|urlencode }}">{{ city.name }}</a>
+                    {% endfor %}
+                </div>
             {% endif %}
         </main>
 
-        {% if recent %}
         <footer>
-            <h3>Recent</h3>
-            <div class="chips">
-                {% for city in recent %}
-                <a href="?city={{ city.name|urlencode }}">{{ city.name }}</a>
-                {% endfor %}
-            </div>
+            {% if weather %}
+                <button type="button" class="listen" id="listen" aria-pressed="false"
+                        data-text="{{ weather.city }}. {{ weather.temp }} degrees Celsius, {{ weather.description }}. Feels like {{ weather.feels_like }} degrees. Cloud cover {{ weather.clouds }} percent. Humidity {{ weather.humidity }} percent. Wind {{ weather.wind }} metres per second.">
+                    <span class="listen-circle">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                    </span>
+                    <span class="listen-label">Listen to forecast</span>
+                </button>
+            {% endif %}
         </footer>
-        {% endif %}
     </div>
-</body>
 
+    <script>
+        (function () {
+            var btn = document.getElementById('listen');
+            if (!btn) return;
+            if (!('speechSynthesis' in window)) { btn.hidden = true; return; }
+
+            function stopped() {
+                btn.classList.remove('is-speaking');
+                btn.setAttribute('aria-pressed', 'false');
+            }
+
+            btn.addEventListener('click', function () {
+                var synth = window.speechSynthesis;
+                if (synth.speaking) { synth.cancel(); stopped(); return; }
+                var speech = new SpeechSynthesisUtterance(btn.dataset.text);
+                speech.lang = 'en-IN';
+                speech.onend = stopped;
+                speech.onerror = stopped;
+                btn.classList.add('is-speaking');
+                btn.setAttribute('aria-pressed', 'true');
+                synth.speak(speech);
+            });
+        })();
+    </script>
+</body>
 </html>

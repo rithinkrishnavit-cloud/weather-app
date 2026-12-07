@@ -52,4 +52,7 @@ def _parse(data: dict) -> dict:
         "description": weather["description"].title(),
         "icon": weather["icon"],
         "condition": weather["main"].lower(),
+        "humidity": main["humidity"],
+        "clouds": data.get("clouds", {}).get("all", 0),
+        "wind": data["wind"]["speed"],
     }
